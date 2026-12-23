@@ -184,7 +184,7 @@ def test_cache_module_has_no_top_level_engine_imports():
     for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             mod = getattr(node, "module", None) or node.names[0].name
-            assert not mod.split(".")[0] in {"mlx", "mlx_vlm", "huggingface_hub", "paddleocr", "PIL"}
+            assert mod.split(".")[0] not in {"mlx", "mlx_vlm", "huggingface_hub", "paddleocr", "PIL"}
 
 
 def test_ocr_extras_stay_optional_and_out_of_ci():

@@ -195,7 +195,7 @@ def _format_title_pos(title: str | None) -> str:
 def format_features_message(features: list[float]) -> str:
     if len(features) != len(FEATURE_NAMES):
         raise ValueError(f"expected {len(FEATURE_NAMES)} features, got {len(features)}")
-    lines = [f"{name}={value:.6f}" for name, value in zip(FEATURE_NAMES, features)]
+    lines = [f"{name}={value:.6f}" for name, value in zip(FEATURE_NAMES, features, strict=True)]
     return "\n".join(lines) + "\n"
 
 

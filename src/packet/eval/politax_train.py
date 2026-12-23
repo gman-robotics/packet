@@ -91,6 +91,6 @@ def holdout_scorecard(
     macro = sum(r.boundary.f1 for r in holdout_rows) / len(holdout_rows)
     mp, mr, mf = micro_boundary_prf(holdout_rows)
     holdout_files = holdout_file_names(m)
-    by_file = {fx.notes or fx.pdf.name: r for fx, r in zip(fixtures, results)}
+    by_file = {fx.notes or fx.pdf.name: r for fx, r in zip(fixtures, results, strict=True)}
     per = {name: by_file[name].boundary.f1 for name in sorted(holdout_files) if name in by_file}
     return HoldoutScorecard(macro, mp, mr, mf, per)

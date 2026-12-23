@@ -101,7 +101,7 @@ def _assert_decisions(base, got, verdict):
     assert len(got) == len(base)
     seen_fallback = False
     confirmed = "confirmed_split" if verdict else "confirmed_continue"
-    for before, after in zip(base, got):
+    for before, after in zip(base, got, strict=True):
         assert after.page == before.page
         assert after.confidence == before.confidence
         if before.reason in FALLBACK:
@@ -121,7 +121,7 @@ def _assert_payloads(base, got, verdict):
         assert got == base
         return
     assert len(got) == len(base)
-    for before, after in zip(base, got):
+    for before, after in zip(base, got, strict=True):
         assert after["page"] == before["page"]
         assert after["confidence"] == before["confidence"]
         assert after["signal"] == before["signal"]

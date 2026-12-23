@@ -97,10 +97,7 @@ class _FakeChatHandler(BaseHTTPRequestHandler):
         if headers:
             for key, value in headers.items():
                 self.send_header(key, value)
-        if isinstance(body, str):
-            body_bytes = body.encode("utf-8")
-        else:
-            body_bytes = body
+        body_bytes = body.encode("utf-8") if isinstance(body, str) else body
         if status == 200 and body_bytes:
             self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body_bytes)))
@@ -318,7 +315,7 @@ def test_third_strike_raises():
     server = _FakeServer()
     try:
         backend = _backend(server, max_calls=10)
-        for page in (1, 2, 3):
+        for _ in (1, 2, 3):
             server.queue_json(200, _envelope(garbage))
         for page in (1, 2):
             backend.decide(
@@ -858,8 +855,8 @@ def test_sentence_response_matches_expected(claimed):
 
 @pytest.mark.parametrize(
     "content",
-    SENTENCE_REJECTS
-    + [
+    [
+        *SENTENCE_REJECTS,
         "[0.5]",
         "1.5",
         # GMA-363: JSON with a cue word inside stays strict, never a sentence hit.

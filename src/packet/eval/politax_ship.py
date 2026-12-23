@@ -145,7 +145,8 @@ def evaluate_politax_ship(
         assert_frozen_split(m)
         assert_training_set_clean(rows, m)
         items.append(
-            ShipItem(1, "train/holdout disjoint (asserted in code)", True, "assert_frozen_split + assert_training_set_clean")
+            ShipItem(1, "train/holdout disjoint (asserted in code)", True,
+                     "assert_frozen_split + assert_training_set_clean")
         )
     except (SplitError, TrainingSetError, ValueError) as exc:
         items.append(ShipItem(1, "train/holdout disjoint (asserted in code)", False, str(exc)))

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from packet.lookahead import Decision
 
 
-class EventKind(str, Enum):
+class EventKind(StrEnum):
     PAGE_CLASSIFIED = "page_classified"
     BLOCK_EMITTED = "block_emitted"
     BOUNDARY_PROPOSED = "boundary_proposed"

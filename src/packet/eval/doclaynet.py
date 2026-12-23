@@ -64,7 +64,7 @@ def load_catalog(catalog_path: Path) -> dict[str, list[DocRecord]]:
     for split, docs in by_split.items():
         records = []
         for rec in docs.values():
-            order = sorted(zip(rec.page_nos, rec.page_paths))
+            order = sorted(zip(rec.page_nos, rec.page_paths, strict=True))
             rec.page_nos = [n for n, _ in order]
             rec.page_paths = [p for _, p in order]
             records.append(rec)
@@ -150,7 +150,7 @@ def materialize_placeholder_packet(spec: SynthSpec, dest: Path) -> tuple[Path, P
         origin=PacketOrigin(path=str(pdf), page_count=len(pages)),
         documents=[
             LogicalDocument(id=f"{spec.name}-d{i}", title=name, page_start=a, page_end=b)
-            for i, (name, (a, b)) in enumerate(zip(spec.documents, gold_ranges))
+            for i, (name, (a, b)) in enumerate(zip(spec.documents, gold_ranges, strict=True))
         ],
     )
     (dest / f"{spec.name}.gold.json").write_text(gold.model_dump_json(indent=2))

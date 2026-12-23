@@ -30,7 +30,7 @@ HEADING_RATIO = 1.12
 TITLE_ZONE = 0.45  # a title starts in the top 45% of the page
 _PAGE_LABELLED = re.compile(
     r"^\s*(?:(?:page|p\.)\s*\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?|\d{1,4}\s*(?:of|/)\s*\d{1,4}"
-    r"|[-–—]\s*\d{1,4}\s*[-–—])\s*$",
+    r"|[-\u2013—]\s*\d{1,4}\s*[-\u2013—])\s*$",
     re.IGNORECASE,
 )
 
@@ -130,14 +130,14 @@ def layout_blocks(ref: PageRef, lines: list[TextLine]) -> list[Block]:
     body = body_size(lines)
     in_top = [ln.bottom <= height * BAND for ln in lines]
     in_bottom = [ln.top >= height * (1 - BAND) for ln in lines]
-    content = [ln for ln, t, b in zip(lines, in_top, in_bottom) if not (t or b)]
+    content = [ln for ln, t, b in zip(lines, in_top, in_bottom, strict=True) if not (t or b)]
     biggest = max((ln.size for ln in content), default=0.0)
     title_size = biggest if body and biggest >= body * TITLE_RATIO else None
 
     # Content keeps stream order (columns stay intact); band lines go to the page's
     # first and last positions, where FurnitureTagger looks for furniture.
-    tops = sorted((ln for ln, t in zip(lines, in_top) if t), key=lambda ln: ln.top)
-    bottoms = sorted((ln for ln, b in zip(lines, in_bottom) if b), key=lambda ln: ln.top)
+    tops = sorted((ln for ln, t in zip(lines, in_top, strict=True) if t), key=lambda ln: ln.top)
+    bottoms = sorted((ln for ln, b in zip(lines, in_bottom, strict=True) if b), key=lambda ln: ln.top)
     ordered = [(ln, True, False) for ln in tops] + [(ln, False, False) for ln in content]
     ordered += [(ln, False, True) for ln in bottoms]
 

@@ -8,9 +8,13 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from packet.backends import OcrConfigError, default_extractors
 from packet.pipeline import Pipeline, PipelineConfig
+
+if TYPE_CHECKING:
+    from packet.eval.politax_ocr_eval import CacheStats
 
 _DISTRIBUTION = "packet-dl"
 
@@ -695,7 +699,7 @@ class _EvalRun:
     holdout_baseline: object = None
     holdout_scorer: object = None
     scorer_fn: object = None
-    ocr_stats: object = None
+    ocr_stats: CacheStats | None = None
 
 
 def _eval_arg_error(args) -> str | None:

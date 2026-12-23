@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -31,7 +33,19 @@ jobs:
           python -c "import packet, pathlib, os; p=pathlib.Path(packet.__file__).resolve(); r=(pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'src'/'packet').resolve(); assert p.is_relative_to(r), p; print(p)"
 
       - name: Ruff
-        run: python -m ruff check src tests
+        run: python -m ruff check --no-cache src tests scripts
+
+      - name: Mypy
+        run: python -m mypy src scripts
+
+      - name: Allowlist exceptions (approval and expiry)
+        run: python3 scripts/check_allowlist_exceptions.py
+
+      - name: Ruff allowlist (every ignore is registered and expires)
+        run: python3 scripts/check_ruff_allowlist.py
+
+      - name: Doc-code drift (docs reference existing paths)
+        run: python3 scripts/check_doc_code_drift.py
 
       - name: Pytest (unit, no models/GPU/network/OCR extras)
         run: |

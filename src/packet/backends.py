@@ -570,7 +570,7 @@ def default_ocr_extractor(config: OCRConfig | None = None) -> Extractor:
     return build_ocr_extractor(config)
 
 
-def _ocr_config_from_env() -> OCRConfig | None | _LegacyOcrChain:
+def _ocr_config_from_env() -> OCRConfig | _LegacyOcrChain | None:
     """``None`` disables OCR. ``_LEGACY_OCR_CHAIN`` keeps the historical default chain."""
     raw = os.environ.get("PACKET_OCR", "").strip()
     model = os.environ.get("PACKET_OCR_MODEL", "").strip() or None
@@ -601,10 +601,11 @@ def _ocr_config_from_env() -> OCRConfig | None | _LegacyOcrChain:
 def default_extractors(force_inspect: bool = False) -> list[Extractor]:
     """Packet's default routing. ``PACKET_OCR=off`` disables OCR (native text only)."""
     cfg = _ocr_config_from_env()
-    if cfg is None:
-        ocr = None
-    elif cfg is _LEGACY_OCR_CHAIN:
-        ocr = default_ocr_extractor()
-    else:
+    ocr: Extractor | None
+    if isinstance(cfg, OCRConfig):
         ocr = default_ocr_extractor(cfg)
+    elif cfg is None:
+        ocr = None
+    else:
+        ocr = default_ocr_extractor()
     return [EscalatingExtractor(NativeTextExtractor(), ocr, force_inspect=force_inspect)]

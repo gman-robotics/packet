@@ -33,7 +33,7 @@ def test_split_never_puts_a_saturated_packet_in_the_miss_slot():
 
 
 def test_split_rejects_a_doc_shared_by_a_scored_and_a_train_packet():
-    with pytest.raises(ValueError, match="1001.1"):
+    with pytest.raises(ValueError, match=r"1001\.1"):
         t8.check_doc_disjoint(t8.split_packets(F1), {"dlw-12": ["1001.1"], "dlw-02": ["1001.1"]})
 
 

@@ -68,10 +68,7 @@ def boundary_score(
     matched = _greedy_match(g, p, tolerance)
     precision = matched / len(p) if p else 0.0
     recall = matched / len(g) if g else 0.0
-    if precision + recall == 0:
-        f1 = 0.0
-    else:
-        f1 = 2 * precision * recall / (precision + recall)
+    f1 = 0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall)
     return BoundaryScore(precision, recall, f1, g, p, matched, tolerance)
 
 

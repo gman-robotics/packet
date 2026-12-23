@@ -22,7 +22,8 @@ def _blocks(i, text, kind=BlockKind.PARAGRAPH):
 
 
 def _observe(backend, n=3, alone=False):
-    d = BoundaryDetector(); out = []
+    d = BoundaryDetector()
+    out = []
     ctx = b2.heuristics_off() if alone else b2._null()
     with ctx:
         for i in range(n):
@@ -52,7 +53,7 @@ def test_heuristics_off_restores_weights():
     before = (B.W_TITLE_TOP, B.W_PAGE_RESET, B.COMBINED)
     with b2.heuristics_off():
         assert B.W_TITLE_TOP == 0.0 and B.COMBINED == 0.0
-    assert (B.W_TITLE_TOP, B.W_PAGE_RESET, B.COMBINED) == before
+    assert before == (B.W_TITLE_TOP, B.W_PAGE_RESET, B.COMBINED)
 
 
 def test_heuristics_off_silences_a_heuristic_signal_and_restores_it():
@@ -67,7 +68,9 @@ def test_heuristics_off_silences_a_heuristic_signal_and_restores_it():
 
 
 def test_page_recorder_sees_page_zero_and_never_embeds():
-    rec = b2.PageRecorder(); rec.fixture = "fx"; d = BoundaryDetector(embedder=rec)
+    rec = b2.PageRecorder()
+    rec.fixture = "fx"
+    d = BoundaryDetector(embedder=rec)
     for i in range(2):
         d.observe(_ref(i), _blocks(i, f"page {i}"))
     assert [p for _, p, _ in rec.seen] == [0, 1] and d.last_embed_cosine is None
@@ -75,7 +78,8 @@ def test_page_recorder_sees_page_zero_and_never_embeds():
 
 def test_feats_use_page_index_not_row_position():
     np = pytest.importorskip("numpy")  # CI's verify venv has no numpy; the bench venv does
-    E = np.eye(4); ix = {"a": 0, "b": 1, "c": 2}
+    E = np.eye(4)
+    ix = {"a": 0, "b": 1, "c": 2}
     rows = [{"page": 0, "key": "a"}, {"page": 2, "key": "c"}]  # page 1 missing
     X = b2._feats(rows, E, ix)
     assert X[0][-1] == 1.0 and X[1][-1] == 0.0

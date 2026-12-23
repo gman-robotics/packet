@@ -180,8 +180,10 @@ def test_score_page_rows(fake_render, monkeypatch):
 
 
 def test_parity_uses_render_width(fake_render, monkeypatch, tmp_path, capsys):
-    case = tmp_path / "c1"; case.mkdir()
-    Image.new("RGB", (200, 50)).save(case / "blk.png"); Image.new("RGB", (30, 30)).save(case / "ref.png")
+    case = tmp_path / "c1"
+    case.mkdir()
+    Image.new("RGB", (200, 50)).save(case / "blk.png")
+    Image.new("RGB", (30, 30)).save(case / "ref.png")
     (case / "case.json").write_text(json.dumps({
         "case_id": "c1", "block_image": "blk.png", "observed_prob_yes": {"good": 0.8},
         "reference_render_of": "good", "reference_render": "ref.png",
@@ -198,12 +200,16 @@ def test_parity_uses_render_width(fake_render, monkeypatch, tmp_path, capsys):
 
 def test_testset_writes_jev_json(fake_render, monkeypatch, tmp_path, capsys):
     root = tmp_path / "root"
-    for d in ("packet", "synth", "public"): (root / "testset" / d).mkdir(parents=True)
+    for d in ("packet", "synth", "public"):
+        (root / "testset" / d).mkdir(parents=True)
     Image.new("RGB", (100, 100)).save(root / "testset" / "synth" / "pg1.png")
     (root / "testset" / "synth" / "notes.txt").write_text("x")
-    run = tmp_path / "run"; run.mkdir()
-    (run / "pg1.txt").write_text("hello"); (run / "other.txt").write_text("skip")
-    monkeypatch.setattr(jev_score, "ROOT", root); monkeypatch.setattr(jev_score, "Jev", lambda: FakeJev([0.3]))
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "pg1.txt").write_text("hello")
+    (run / "other.txt").write_text("skip")
+    monkeypatch.setattr(jev_score, "ROOT", root)
+    monkeypatch.setattr(jev_score, "Jev", lambda: FakeJev([0.3]))
     jev_score.testset([str(run)])
     doc = json.loads((run / "_jev.json").read_text())
     assert list(doc["pages"]) == ["pg1"] and doc["pages"]["pg1"][0]["prob"] == 0.3 and doc["load_s"] == 1.5
@@ -214,7 +220,8 @@ class FakeSrc:
     opened: ClassVar[list] = []
 
     def __init__(self, pdf):
-        FakeSrc.opened.append(pdf); self.closed = False
+        FakeSrc.opened.append(pdf)
+        self.closed = False
 
     def render(self, idx, longest_px):
         assert longest_px == 1540
@@ -226,10 +233,14 @@ class FakeSrc:
 
 def _fake_packet(monkeypatch, docs, hold):
     m = types.SimpleNamespace(docs=docs)
-    pt = types.ModuleType("packet.eval.politax"); pt.load_manifest = lambda: m
-    split = types.ModuleType("packet.eval.politax_split"); split.holdout_file_names = lambda _m: hold
-    src = types.ModuleType("packet.source"); src.PdfPageSource = FakeSrc
-    ev = types.ModuleType("packet.eval"); ev.politax = pt
+    pt = types.ModuleType("packet.eval.politax")
+    pt.load_manifest = lambda: m
+    split = types.ModuleType("packet.eval.politax_split")
+    split.holdout_file_names = lambda _m: hold
+    src = types.ModuleType("packet.source")
+    src.PdfPageSource = FakeSrc
+    ev = types.ModuleType("packet.eval")
+    ev.politax = pt
     monkeypatch.setitem(sys.modules, "packet.eval", ev)
     monkeypatch.setitem(sys.modules, "packet.eval.politax", pt)
     monkeypatch.setitem(sys.modules, "packet.eval.politax_split", split)
@@ -238,13 +249,17 @@ def _fake_packet(monkeypatch, docs, hold):
 
 def _ocr(data, sha, n):
     (data / "ocr" / sha).mkdir(parents=True)
-    for i in range(n): (data / "ocr" / sha / f"p{i:05d}.json").write_text(json.dumps({"raw": f"page {i}"}))
+    for i in range(n):
+        (data / "ocr" / sha / f"p{i:05d}.json").write_text(json.dumps({"raw": f"page {i}"}))
 
 
 def test_politax_scores_resumes_and_strides(fake_render, monkeypatch, tmp_path, capsys):
-    data = tmp_path / "data"; _ocr(data, "s1", 4); _ocr(data, "s2", 1)
+    data = tmp_path / "data"
+    _ocr(data, "s1", 4)
+    _ocr(data, "s2", 1)
     (data / "a.pdf").write_text("pdf")
-    docs = [types.SimpleNamespace(file_name="a.pdf", sha256="s1"), types.SimpleNamespace(file_name="b.pdf", sha256="s2")]
+    docs = [types.SimpleNamespace(file_name="a.pdf", sha256="s1"),
+            types.SimpleNamespace(file_name="b.pdf", sha256="s2")]
     _fake_packet(monkeypatch, docs, {"a.pdf"})
     monkeypatch.setattr(jev_score, "Jev", lambda: FakeJev())
     out = tmp_path / "o.jsonl"
@@ -265,16 +280,19 @@ def test_politax_scores_resumes_and_strides(fake_render, monkeypatch, tmp_path, 
 
 
 def test_politax_missing_pdf_exits(monkeypatch, tmp_path):
-    data = tmp_path / "data"; _ocr(data, "s1", 1)
+    data = tmp_path / "data"
+    _ocr(data, "s1", 1)
     _fake_packet(monkeypatch, [types.SimpleNamespace(file_name="a.pdf", sha256="s1")], {"a.pdf"})
     monkeypatch.setattr(jev_score, "Jev", lambda: FakeJev())
-    with pytest.raises(SystemExit, match="missing politax PDF: .*a.pdf"):
+    with pytest.raises(SystemExit, match=r"missing politax PDF: .*a\.pdf"):
         jev_score.politax(str(data), str(tmp_path / "o.jsonl"))
 
 
 def _a2_dirs(monkeypatch, tmp_path):
     runs, a2 = tmp_path / "runs", tmp_path / "a2"
-    monkeypatch.setattr(jev_a2, "RUNS", runs); monkeypatch.setattr(jev_a2, "A2", a2); monkeypatch.setattr(jev_a2, "P1", tmp_path)
+    monkeypatch.setattr(jev_a2, "RUNS", runs)
+    monkeypatch.setattr(jev_a2, "A2", a2)
+    monkeypatch.setattr(jev_a2, "P1", tmp_path)
     return runs, a2
 
 
@@ -283,9 +301,11 @@ def test_dev_labels_and_accepted_cer(monkeypatch, tmp_path):
     monkeypatch.setattr(jev_a2, "ENGINES", ["e1"])
     gold = {"p1": {"full_text": "hello world"}, "p2": {"full_text": "foo"}}
     monkeypatch.setattr(jev_a2.sc, "gold_for", gold.get)
-    e = runs / "e1"; e.mkdir(parents=True)
+    e = runs / "e1"
+    e.mkdir(parents=True)
     (e / "p1.txt").write_text("![text](0,0,1,1)\nhello\n![text](0,0,1,1)\nnope\n![text](0,0,1,1)\n")
-    (e / "p2.txt").write_text("![text](0,0,1,1)\nfoo"); (e / "p3.txt").write_text("![text](0,0,1,1)\nx")
+    (e / "p2.txt").write_text("![text](0,0,1,1)\nfoo")
+    (e / "p3.txt").write_text("![text](0,0,1,1)\nx")
     pages = {"p1": [{"kind": "block", "i": 0, "prob": 0.9}, {"kind": "block", "i": 1, "prob": 0.2},
                     {"kind": "block", "i": 2, "prob": 0.5}, {"kind": "page", "prob": 0.8}],
              "p2": [{"kind": "page", "prob": 0.1}, {"kind": "block", "i": 0, "prob": None}],
@@ -309,7 +329,8 @@ def test_dev_labels_and_accepted_cer(monkeypatch, tmp_path):
 
 def test_drop_testset_copies_and_drops(monkeypatch, tmp_path, capsys):
     runs, _ = _a2_dirs(monkeypatch, tmp_path)
-    src = runs / "lighton-1b-grounding"; src.mkdir(parents=True)
+    src = runs / "lighton-1b-grounding"
+    src.mkdir(parents=True)
     (src / "p1.txt").write_text("![text](0,0,1,1)\nlow\n![text](0,0,1,1)\nhigh")
     (src / "p1_labels.json").write_text("{}")
     (src / "_jev.json").write_text(json.dumps({"pages": {"p1": [{"kind": "block", "i": 0, "prob": 0.1},
@@ -322,38 +343,51 @@ def test_drop_testset_copies_and_drops(monkeypatch, tmp_path, capsys):
 
 
 def _fake_exp_a(monkeypatch, cache, made):
-    ex = types.ModuleType("exp_a"); ex.LIGHTON_CACHE = cache
+    ex = types.ModuleType("exp_a")
+    ex.LIGHTON_CACHE = cache
     ex.candidate_dir = lambda p: made.append(p) or p
     ex.politax_link = lambda s, d: made.append(("link", s, d))
     monkeypatch.setitem(sys.modules, "exp_a", ex)
 
 
 def test_drop_politax_writes_dropped_records(monkeypatch, tmp_path, capsys):
-    _, a2 = _a2_dirs(monkeypatch, tmp_path); a2.mkdir()
-    cache = tmp_path / "cache"; (cache / "ocr" / "s1").mkdir(parents=True)
-    (cache / "ocr" / "s1" / "p00000.json").write_text(json.dumps({"raw": "![text](0,0,1,1)\nbad\n![text](0,0,1,1)\nok", "n": 1}))
+    _, a2 = _a2_dirs(monkeypatch, tmp_path)
+    a2.mkdir()
+    cache = tmp_path / "cache"
+    (cache / "ocr" / "s1").mkdir(parents=True)
+    (cache / "ocr" / "s1" / "p00000.json").write_text(
+        json.dumps({"raw": "![text](0,0,1,1)\nbad\n![text](0,0,1,1)\nok", "n": 1}))
     (cache / "ocr" / "s1" / "p00001.json").write_text(json.dumps({"raw": "plain"}))
-    (cache / "ocr" / "s9").mkdir(); (cache / "ocr" / "s9" / "p00000.json").write_text("{}")
+    (cache / "ocr" / "s9").mkdir()
+    (cache / "ocr" / "s9" / "p00000.json").write_text("{}")
     _fake_packet(monkeypatch, [types.SimpleNamespace(file_name="a.pdf", sha256="s1"),
                                types.SimpleNamespace(file_name="z.pdf", sha256="s9")], {"a.pdf"})
-    made = []; _fake_exp_a(monkeypatch, cache, made)
-    (a2 / "politax-lighton.jsonl").write_text(json.dumps({"key": "s1/p00000.json", "rows": [
-        {"kind": "block", "i": 0, "prob": 0.1}, {"kind": "block", "i": 1, "prob": 0.8}, {"kind": "page", "prob": 0.0}]}) + "\n"
+    made = []
+    _fake_exp_a(monkeypatch, cache, made)
+    (a2 / "politax-lighton.jsonl").write_text(
+        json.dumps({"key": "s1/p00000.json", "rows": [
+            {"kind": "block", "i": 0, "prob": 0.1}, {"kind": "block", "i": 1, "prob": 0.8},
+            {"kind": "page", "prob": 0.0}]}) + "\n"
         + json.dumps({"key": "s1/p00001.json", "rows": []}) + "\n")
     jev_a2.drop_politax(0.5)
     dst = tmp_path / "politax-lighton-jevdrop"
     assert made == [dst, ("link", cache, dst)]
     assert json.loads((dst / "ocr" / "s1" / "p00000.json").read_text()) == {"raw": "![text](0,0,1,1)\nok", "n": 1}
     assert not (dst / "ocr" / "s9").exists()
-    assert json.loads(capsys.readouterr().out) == {"dst": str(dst), "records": 2, "dropped_blocks": 1, "scored_pages": 2}
+    assert json.loads(capsys.readouterr().out) == {
+        "dst": str(dst), "records": 2, "dropped_blocks": 1, "scored_pages": 2}
 
 
 def test_drop_politax_refuses_unscored_records(monkeypatch, tmp_path):
-    _, a2 = _a2_dirs(monkeypatch, tmp_path); a2.mkdir()
-    cache = tmp_path / "cache"; (cache / "ocr" / "s1").mkdir(parents=True)
-    for i in range(2): (cache / "ocr" / "s1" / f"p0000{i}.json").write_text(json.dumps({"raw": "x"}))
+    _, a2 = _a2_dirs(monkeypatch, tmp_path)
+    a2.mkdir()
+    cache = tmp_path / "cache"
+    (cache / "ocr" / "s1").mkdir(parents=True)
+    for i in range(2):
+        (cache / "ocr" / "s1" / f"p0000{i}.json").write_text(json.dumps({"raw": "x"}))
     _fake_packet(monkeypatch, [types.SimpleNamespace(file_name="a.pdf", sha256="s1")], {"a.pdf"})
-    made = []; _fake_exp_a(monkeypatch, cache, made)
+    made = []
+    _fake_exp_a(monkeypatch, cache, made)
     (a2 / "politax-lighton.jsonl").write_text(json.dumps({"key": "s1/p00000.json", "rows": []}) + "\n")
     with pytest.raises(SystemExit, match="drop-politax: 1 holdout records have no scores"):
         jev_a2.drop_politax(0.5)

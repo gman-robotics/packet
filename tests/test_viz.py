@@ -184,7 +184,7 @@ def test_section_tree_rendered_per_document(tmp_path, name):
     closed = [event for event in events if event.kind == EventKind.DOCUMENT_CLOSED]
     assert len(steps) == len(closed)
     seen_section = False
-    for event, chunk in zip(closed, steps):
+    for event, chunk in zip(closed, steps, strict=True):
         doc = next(d for d in packet.documents if d.id == event.payload["document_id"])
         sections = _all_sections(doc.sections)
         assert chunk.count('<li class="section">') == len(sections)

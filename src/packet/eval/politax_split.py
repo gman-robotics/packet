@@ -1,9 +1,9 @@
 """Frozen PoliTax train/holdout split (GMA-274).
 
 Train on ``trump`` whole PDFs only. Hold out ``obama``, ``harris``, and ``biden`` as whole
-files (never split inside a PDF). Q7 (locked 2026-10-24): ``OCR_CACHE_FLOORS["politax"]`` gates ``--ocr-cache`` runs at holdout
-macro 0.41; plain ``SET_FLOORS["politax"]`` stays report-only. This module computes the
-proposed macro floor from the holdout heuristic baseline.
+files (never split inside a PDF). Q7 (locked 2026-10-24): ``OCR_CACHE_FLOORS["politax"]`` gates
+``--ocr-cache`` runs at holdout macro 0.41; plain ``SET_FLOORS["politax"]`` stays report-only.
+This module computes the proposed macro floor from the holdout heuristic baseline.
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def holdout_results(
 ) -> list[EvalResult]:
     """Eval rows for holdout PDFs only (one whole file per fixture)."""
     holdout = holdout_file_names(m)
-    by_fixture = {fx.name: r for fx, r in zip(fixtures, results)}
+    by_fixture = {fx.name: r for fx, r in zip(fixtures, results, strict=True)}
     out: list[EvalResult] = []
     for fx in fixtures:
         file_name = fx.notes or fx.pdf.name

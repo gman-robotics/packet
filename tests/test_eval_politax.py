@@ -175,7 +175,7 @@ def test_build_fixtures_pairs_pdf_with_gold(tmp_path):
     annotations = politax.load_annotations(ann_path)
     fixtures = politax.build_fixtures(m, cache, annotations)
     assert len(fixtures) == 3
-    for fx, d in zip(fixtures, m.docs):
+    for fx, d in zip(fixtures, m.docs, strict=True):
         assert fx.pdf.exists()
         assert fx.gold.origin.page_count == d.pages
         assert fx.gold.document_count() == 1

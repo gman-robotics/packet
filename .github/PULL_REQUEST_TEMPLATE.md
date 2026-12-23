@@ -42,10 +42,23 @@ Blast radius:
 
 - [ ] Blast radius considered (`skills/blast-radius/SKILL.md` in the agent-bootstrap repo) for non-docs diffs
 
+## Verification evidence
+
+<!-- Blocking (GMA-760, pr-body workflow): one line per kind, seconds with a baseline commit on main.
+     Example: 12.4s (baseline 11.6s on main 46d23a0)
+     N/A (docs-only) for both kinds on docs-only diffs; N/A (no build step) is valid for build only. -->
+
+- Local test runtime: <!-- e.g. 12.4s (baseline 11.6s on main 46d23a0) -->
+- Local build runtime: <!-- e.g. 8.1s (baseline 7.9s on main 46d23a0), or N/A (no build step) -->
+
 ## Verification
 
 - [ ] `python -m pip install --upgrade pip` and `python -m pip install -e ".[dev]"` (exit 0)
-- [ ] `python -m ruff check src tests` (exit 0)
+- [ ] `python -m ruff check --no-cache src tests scripts` (exit 0)
+- [ ] `python -m mypy src scripts` (exit 0)
+- [ ] `python3 scripts/check_allowlist_exceptions.py` (exit 0)
+- [ ] `python3 scripts/check_ruff_allowlist.py` (exit 0)
+- [ ] `python3 scripts/check_doc_code_drift.py` (exit 0)
 - [ ] `python -m pytest -q -m "not needs_network and not needs_gpu and not needs_models and not needs_ocr_extras" --tb=short` (exit 0)
 - [ ] `PYTHONPATH=src packet eval --dir ${TMPDIR:-/tmp}/packet-eval-local` prints `GATE PASS` with `set -o pipefail` and tee (exit 0)
 - [ ] `.cursor/skills/verify-packet/control-packet ci-headless` after `launch` + `env` (exit 0)

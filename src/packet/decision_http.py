@@ -246,9 +246,9 @@ class HttpDecisionBackend:
             attempts += 1
             try:
                 status, body = self._single_post(url, headers, payload)
-            except _RETRYABLE_ERRORS:
+            except _RETRYABLE_ERRORS as exc:
                 if attempts >= max_attempts:
-                    raise _HttpRetryExhausted()
+                    raise _HttpRetryExhausted() from exc
                 self._sleep(_BACKOFF_S[min(attempts - 1, len(_BACKOFF_S) - 1)])
                 continue
 
@@ -387,7 +387,7 @@ class HttpDecisionBackend:
 
 
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
 

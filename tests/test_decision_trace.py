@@ -263,5 +263,8 @@ def test_parse_without_trace_unchanged(tmp_path, capsys):
     a, b = tmp_path / "a.json", tmp_path / "b.json"
     assert cli.main(["parse", str(fx.pdf), "-o", str(a)]) == 0
     assert cli.main(["parse", str(fx.pdf), "-o", str(b), "--trace", str(tmp_path / "t.jsonl")]) == 0
-    strip = lambda p: {k: v for k, v in json.loads(p.read_text()).items() if k != "id"}
+
+    def strip(p):
+        return {k: v for k, v in json.loads(p.read_text()).items() if k != "id"}
+
     assert strip(a) == strip(b)

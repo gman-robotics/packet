@@ -41,7 +41,7 @@ def test_plan_is_deterministic_and_uses_each_doc_once(tmp_path):
 def test_build_joins_whole_docs_with_gold_boundaries(tmp_path):
     m = _fake(tmp_path)
     fixtures = wholedoc.build_fixtures(m, cache=tmp_path, out=tmp_path / "out")
-    for fx, idxs in zip(fixtures, wholedoc.plan(m)):
+    for fx, idxs in zip(fixtures, wholedoc.plan(m), strict=True):
         sizes = [m.docs[i].pages for i in idxs]
         ends = [sum(sizes[: k + 1]) - 1 for k in range(len(sizes))]
         assert [d.page_end for d in fx.gold.documents] == ends

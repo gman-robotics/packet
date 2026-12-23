@@ -35,7 +35,7 @@ def _load():
     module = types.ModuleType("t7_confirm_run")
     module.__file__ = str(run_path)
     sys.modules["t7_confirm_run"] = module
-    exec(compile(run_path.read_text(), str(run_path), "exec"), module.__dict__)  # noqa: S102 - trusted repo file
+    exec(compile(run_path.read_text(), str(run_path), "exec"), module.__dict__)  # trusted repo file
     return module
 
 
