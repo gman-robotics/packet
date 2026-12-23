@@ -2,7 +2,7 @@
 
 LightOn grounding labels (`header`, `footer`, `page_number`, …) are defined on the
 `lightonai/LightOnOCR-3-1B` model card (Prompt Modes / grounding); output uses
-``![label](x0,y0,x1,y1)`` placeholders in 0–1000 page coordinates.
+``![label](x0,y0,x1,y1)`` placeholders in 0-1000 page coordinates.
 """
 
 from __future__ import annotations

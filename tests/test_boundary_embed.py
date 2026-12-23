@@ -16,7 +16,8 @@ VEC = {"a": [1.0, 0.0], "b": [0.0, 1.0]}
 
 
 def _run(pages, embedder=None, **kw):
-    d = BoundaryDetector(embedder=embedder, **kw); out = []
+    d = BoundaryDetector(embedder=embedder, **kw)
+    out = []
     for i, blocks in enumerate(pages):
         out.append(d.observe(_ref(i), blocks))
     return d, out
@@ -27,7 +28,8 @@ def _emb(ref, blocks):
 
 
 def _pg(i, v, title=False):
-    b = _p(i, "Quarterly report on regional sales figures and staffing levels") if not title else _p(i, "Annual Report", BlockKind.TITLE)
+    b = (_p(i, "Quarterly report on regional sales figures and staffing levels") if not title
+         else _p(i, "Annual Report", BlockKind.TITLE))
     b.extra["v"] = v
     return [b]
 

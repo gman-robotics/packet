@@ -77,13 +77,13 @@ def train_logistic(
     coef, bias = [0.0] * k, 0.0
     for _ in range(epochs):
         g, gb = [l2 * c / n for c in coef], 0.0
-        for z, t in zip(Z, y):
-            p = _sigmoid(bias + sum(c * v for c, v in zip(coef, z)))
+        for z, t in zip(Z, y, strict=True):
+            p = _sigmoid(bias + sum(c * v for c, v in zip(coef, z, strict=True)))
             e = (p - t) * (wpos if t else wneg) / n
             gb += e
             for j in range(k):
                 g[j] += e * z[j]
-        coef = [c - lr * gj for c, gj in zip(coef, g)]
+        coef = [c - lr * gj for c, gj in zip(coef, g, strict=True)]
         bias -= lr * gb
     return (mean, sd, coef, bias)
 
@@ -91,7 +91,7 @@ def train_logistic(
 def predict_probability(w: Weights, x: list[float]) -> float:
     mean, sd, coef, bias = w
     return _sigmoid(
-        bias + sum(c * (v - m) / s for c, v, m, s in zip(coef, x, mean, sd))
+        bias + sum(c * (v - m) / s for c, v, m, s in zip(coef, x, mean, sd, strict=True))
     )
 
 

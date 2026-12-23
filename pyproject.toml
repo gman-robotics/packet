@@ -17,7 +17,7 @@ docling = ["docling"]
 ocr-mlx = ["mlx", "mlx-vlm", "huggingface_hub", "Pillow"]
 ocr-paddle = ["paddleocr[doc-parser]", "paddlepaddle", "Pillow"]
 transformers = ["transformers>=4.44", "torch>=2.2"]
-dev = ["pytest>=8.0", "ruff>=0.6", "Pillow", "jiwer"]  # Pillow + jiwer: tests/test_jev_eval.py (bench/model_eval)
+dev = ["pytest>=8.0", "ruff==0.17.8", "mypy==2.5.0", "Pillow", "jiwer"]  # Pillow + jiwer: tests/test_jev_eval.py (bench/model_eval)
 
 [project.scripts]
 packet = "packet.cli:main"
@@ -35,12 +35,26 @@ build-backend = "hatchling.build"
 packages = ["src/packet"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "BLE", "SIM", "C4", "RUF"]
+ignore = []
+per-file-ignores = {}
+
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+no_implicit_optional = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]  # "." lets tests import scripts/ guardrails under plain `pytest` too
 addopts = ["--strict-markers"]
 markers = [
   "needs_network: test needs live network or external downloads",

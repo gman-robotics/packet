@@ -45,7 +45,7 @@ def test_printed_page_number_wins_over_n_of_m_in_header():
 
 
 def test_spectroscopic_fraction_in_body_is_not_page_number():
-    blocks = [_block(0, "2S\n1/2 → n′")]
+    blocks = [_block(0, "2S\n1/2 → n\u2032")]
     assert _extract_page_number(blocks) == (None, None)
 
 

@@ -639,7 +639,10 @@ def test_lighton_clean_output_runs_on_joined_stream(monkeypatch):
         return text.replace("<junk>", "")
 
     proc = SimpleNamespace(clean_output=clean)
-    gen = lambda *a, **k: _chunks("ab<ju", "nk>cd")
+
+    def gen(*a, **k):
+        return _chunks("ab<ju", "nk>cd")
+
     monkeypatch.setattr(LightOnExtractor, "_load_impl", lambda self: ("M", proc, (gen, "P")))
     rec = LightOnExtractor().recognize("IMG")
     assert seen == ["ab<junk>cd"]
@@ -647,7 +650,9 @@ def test_lighton_clean_output_runs_on_joined_stream(monkeypatch):
 
 
 def test_lighton_without_clean_output_keeps_raw(monkeypatch):
-    gen = lambda *a, **k: _chunks("ab<ju", "nk>cd")
+    def gen(*a, **k):
+        return _chunks("ab<ju", "nk>cd")
+
     monkeypatch.setattr(LightOnExtractor, "_load_impl", lambda self: ("M", object(), (gen, "P")))
     assert LightOnExtractor().recognize("IMG").raw == "ab<junk>cd"
 

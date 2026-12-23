@@ -38,7 +38,8 @@ def _ref(i):
 
 
 def test_content_words_skip_furniture_short_words_and_numbers():
-    blocks = _page(0, "The tenant pays 1200 rent") + [
+    blocks = [
+        *_page(0, "The tenant pays 1200 rent"),
         Block(id="h", page=0, kind=BlockKind.HEADER, text="Running Header Words", source=SourceKind.NATIVE)]
     words = content_words(blocks)
     assert "tenant" in words and "rent" in words

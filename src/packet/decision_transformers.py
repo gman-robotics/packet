@@ -73,7 +73,7 @@ class _HFRunner:
         self.device = device
         self.max_output = max_output
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, image: Any = None) -> str:
         tok = self.tokenizer
         text = _text_prompt(tok, prompt)
         inputs = tok(text, return_tensors="pt").to(self.device)
@@ -331,6 +331,10 @@ class TransformersDecisionBackend:
     def _image_argument(self, render: Callable[[], Any] | None) -> Any:
         if not self._images_on():
             return _MISSING_IMAGE
+        if render is None:  # _reject_missing_render guards this path
+            raise DecisionBackendError(
+                "transformers backend: render thunk required when images are enabled"
+            )
         return render()
 
     def build_message(self, request: DecisionRequest) -> str:

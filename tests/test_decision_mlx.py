@@ -123,7 +123,7 @@ def test_mlx_config_requires_pin_and_strict_bools(tmp_path):
         build_mlx_vlm_backend(
             {"backend": "mlx_vlm", "model": "m", "revision": "r", "send_images": "yes"}
         )
-    with pytest.raises(DecisionBackendError, match="capabilities.images"):
+    with pytest.raises(DecisionBackendError, match=r"capabilities\.images"):
         build_mlx_vlm_backend(
             {
                 "backend": "mlx_vlm",

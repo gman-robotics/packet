@@ -77,14 +77,12 @@ def _minimal_backend_instance(kind: str) -> object:
 def test_every_decision_backend_implementer_has_protocol_members():
     import test_decision_boundary
 
-    implementers = list(_DECISION_BACKEND_IMPLEMENTERS) + [
+    implementers = [
+        *_DECISION_BACKEND_IMPLEMENTERS,
         ("fake", test_decision_boundary.FakeDecisionBackend),
     ]
     for name, cls in implementers:
-        if name == "fake":
-            backend = cls({1: 0.5})
-        else:
-            backend = _minimal_backend_instance(name)
+        backend = cls({1: 0.5}) if name == "fake" else _minimal_backend_instance(name)
         assert hasattr(backend, "backend_label"), name
         assert hasattr(backend, "reset_parse_budget"), name
         assert hasattr(backend, "decide"), name

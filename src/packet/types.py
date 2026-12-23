@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 PACKET_FLAGS_KEY = "packet.flags"
 
 
-class PageClass(str, Enum):
+class PageClass(StrEnum):
     TEXT = "text"
     SCAN = "scan"
     MIXED = "mixed"
@@ -17,14 +17,14 @@ class PageClass(str, Enum):
     UNKNOWN = "unknown"
 
 
-class SourceKind(str, Enum):
+class SourceKind(StrEnum):
     NATIVE = "native"
     OCR = "ocr"
     VLM = "vlm"
     MERGED = "merged"
 
 
-class BlockKind(str, Enum):
+class BlockKind(StrEnum):
     TITLE = "title"
     HEADING = "heading"
     PARAGRAPH = "paragraph"

@@ -236,10 +236,10 @@ def test_dlw12_page25_splits_at_055_not_at_045_even_after_number_reset():
     prefix = [_obs(i) for i in range(DLW12_SILENT_CUT_PAGE)]
     at_cut = _obs(DLW12_SILENT_CUT_PAGE, 0.55)
     tail = [_obs(26, num=1, total=3), _obs(27, num=2, total=3)]
-    assert DLW12_SILENT_CUT_PAGE in _splits(_run_splitter(prefix + [at_cut] + tail, **kw))
+    assert DLW12_SILENT_CUT_PAGE in _splits(_run_splitter([*prefix, at_cut, *tail], **kw))
 
     at_cut_weak = _obs(DLW12_SILENT_CUT_PAGE, 0.45)
-    assert DLW12_SILENT_CUT_PAGE not in _splits(_run_splitter(prefix + [at_cut_weak] + tail, **kw))
+    assert DLW12_SILENT_CUT_PAGE not in _splits(_run_splitter([*prefix, at_cut_weak, *tail], **kw))
 
 
 def test_model_reason_only_when_model_raised_confidence():
@@ -362,7 +362,8 @@ def test_cli_missing_weights_prints_one_line_stderr(tmp_path, capsys):
 
     pdf = tmp_path / "x.pdf"
     pdf.write_bytes(b"%PDF-1.4\n%EOF\n")
-    rc = cli.main(["parse", str(pdf), "-o", str(tmp_path / "out.json"), "--boundary-weights", str(tmp_path / "nope.json")])
+    rc = cli.main(["parse", str(pdf), "-o", str(tmp_path / "out.json"),
+                   "--boundary-weights", str(tmp_path / "nope.json")])
     err = capsys.readouterr().err.strip()
     assert rc == 2
     assert err.count("\n") == 0

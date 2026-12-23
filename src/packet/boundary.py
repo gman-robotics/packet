@@ -296,9 +296,9 @@ class BoundaryDetector:
         prev = [e for e in self._embeds[-3:-1] if e is not None]
         if cur is None or not prev:
             return None
-        mean = [sum(v) / len(prev) for v in zip(*prev)]
+        mean = [sum(v) / len(prev) for v in zip(*prev, strict=True)]
         norm = sum(v * v for v in mean) ** 0.5 * sum(v * v for v in cur) ** 0.5
-        return sum(a * b for a, b in zip(cur, mean)) / norm if norm else None
+        return sum(a * b for a, b in zip(cur, mean, strict=True)) / norm if norm else None
 
     def _topic_shift(self) -> bool:
         cur, prev = self._words[-1], self._words[-2]

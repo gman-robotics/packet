@@ -26,7 +26,8 @@ from dataclasses import dataclass, field
 from packet.types import Block, BlockKind, PageRef, SourceKind
 
 _PAGE_LABELLED = re.compile(
-    r"^\s*(?:(?:page|p\.?)\s*\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?|\d{1,4}\s*(?:of|/)\s*\d{1,4}|[-–—]\s*\d{1,4}\s*[-–—])\s*$",
+    r"^\s*(?:(?:page|p\.?)\s*\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?|\d{1,4}\s*(?:of|/)\s*\d{1,4}"
+    r"|[-\u2013—]\s*\d{1,4}\s*[-\u2013—])\s*$",
     re.IGNORECASE,
 )
 _BARE = re.compile(r"^\s*(\d{1,4})\s*$")
@@ -133,8 +134,10 @@ class FurnitureTagger:
             return True
         for other in range(page - self.lookback, page + self.lookback + 1):
             o = self._edges.get(other)
-            if other != page and o is not None and num(o) is not None and num(o) - n == other - page:
-                return True
+            if other != page and o is not None:
+                other_n = num(o)
+                if other_n is not None and other_n - n == other - page:
+                    return True
         return False
 
     def _apply(self, page: int, blocks: list[Block]) -> list[Block]:
@@ -186,7 +189,7 @@ def _tag_edge(blocks: list[Block], edge: str, line: str, kind: BlockKind) -> lis
         piece = Block(id=f"{b.id}-{kind.value}", page=b.page, kind=kind, text=line,
                       source=b.source, confidence=b.confidence, extra={"edge": edge})
         b.text = "\n".join(rest).strip()
-        return blocks[:i] + [piece, b] + blocks[i + 1:] if edge == "top" else (
-            blocks[:i] + [b, piece] + blocks[i + 1:]
+        return [*blocks[:i], piece, b, *blocks[i + 1:]] if edge == "top" else (
+            [*blocks[:i], b, piece, *blocks[i + 1:]]
         )
     return blocks

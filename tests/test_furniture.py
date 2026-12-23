@@ -128,7 +128,9 @@ def test_titles_differing_by_number_are_not_headers():
 def test_non_furniture_pages_are_not_fragmented():
     t = FurnitureTagger()
     a = t.tag_page(_ref(0), _native(0, "First line of a wrapped\nparagraph continues here."))
-    assert [(b.id, b.text) for b in t.finalize(a)] == [("p-p0-b0", "First line of a wrapped\nparagraph continues here.")]
+    assert [(b.id, b.text) for b in t.finalize(a)] == [
+        ("p-p0-b0", "First line of a wrapped\nparagraph continues here.")
+    ]
 
 
 def test_footer_above_page_number_is_tagged():
